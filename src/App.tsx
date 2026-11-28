@@ -10,6 +10,7 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import yankeesCap from './assets/yankees-cap.png.png'
+import mandemLogo from './assets/mandem-logo.png.png'
 import './App.css'
 
 type Product = {
@@ -179,15 +180,11 @@ function App() {
           </a>
         </div>
 
-        <div className="hero-image">
+        <div className="hero-image logo-visual">
           <img
-            src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1200"
-            alt="MANDEM fashion collection"
+            src={mandemLogo}
+            alt="Official MANDEM STORE logo"
           />
-          <div className="hero-label">
-            <span>MANDEM STORE</span>
-            <strong>NEW COLLECTION</strong>
-          </div>
         </div>
       </section>
 
