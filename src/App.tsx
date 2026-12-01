@@ -1,3 +1,4 @@
+﻿import AdminPage from './AdminPage'
 import { useEffect, useState } from 'react'
 import {
   Search, ShoppingBag, Menu, X, ArrowRight,
@@ -36,7 +37,7 @@ const initialProducts = [
   { name: 'Air Force 1 White/Red', category: 'Sneakers', price: 1000, description: 'Nike Air Force 1 White and Red.', stock: 12 },
 ]
 
-function App() {
+function StoreApp() {
   const [products, setProducts] = useState<Product[]>([])
   const [language, setLanguage] = useState<'en' | 'fr'>('en')
   const [search, setSearch] = useState('')
@@ -60,7 +61,7 @@ function App() {
   const t = language === 'en'
     ? {
         home: 'Home', shop: 'Shop', about: 'About', contact: 'Contact',
-        heroTag: 'STYLE • QUALITY • MORE', heroTitle: 'YOUR STYLE,',
+        heroTag: 'STYLE â€¢ QUALITY â€¢ MORE', heroTitle: 'YOUR STYLE,',
         heroTitle2: 'YOUR STATEMENT.',
         heroText: 'Discover accessories that make every moment stylish.',
         explore: 'EXPLORE COLLECTION', collection: 'OUR COLLECTION',
@@ -68,23 +69,23 @@ function App() {
         all: 'All Products', search: 'Search products...',
         view: 'VIEW DETAILS', order: 'ORDER ON WHATSAPP',
         details: 'PRODUCT DETAILS', price: 'Price', close: 'Close',
-        footer: 'Accessories • Style • More', newsletter: 'STYLE STARTS HERE.',
+        footer: 'Accessories â€¢ Style â€¢ More', newsletter: 'STYLE STARTS HERE.',
         available: 'Available for you', stock: 'In stock',
         noProducts: 'No products found.'
       }
     : {
-        home: 'Accueil', shop: 'Boutique', about: 'À propos', contact: 'Contact',
-        heroTag: 'STYLE • QUALITÉ • PLUS', heroTitle: 'VOTRE STYLE,',
+        home: 'Accueil', shop: 'Boutique', about: 'Ã€ propos', contact: 'Contact',
+        heroTag: 'STYLE â€¢ QUALITÃ‰ â€¢ PLUS', heroTitle: 'VOTRE STYLE,',
         heroTitle2: 'VOTRE SIGNATURE.',
-        heroText: 'Découvrez des articles qui rendent chaque moment unique.',
-        explore: 'DÉCOUVRIR LA COLLECTION', collection: 'NOTRE COLLECTION',
-        collectionText: 'Découvrez des articles faits pour votre style.',
+        heroText: 'DÃ©couvrez des articles qui rendent chaque moment unique.',
+        explore: 'DÃ‰COUVRIR LA COLLECTION', collection: 'NOTRE COLLECTION',
+        collectionText: 'DÃ©couvrez des articles faits pour votre style.',
         all: 'Tous les produits', search: 'Rechercher un produit...',
-        view: 'VOIR LES DÉTAILS', order: 'COMMANDER SUR WHATSAPP',
-        details: 'DÉTAILS DU PRODUIT', price: 'Prix', close: 'Fermer',
-        footer: 'Accessoires • Style • Plus', newsletter: 'LE STYLE COMMENCE ICI.',
+        view: 'VOIR LES DÃ‰TAILS', order: 'COMMANDER SUR WHATSAPP',
+        details: 'DÃ‰TAILS DU PRODUIT', price: 'Prix', close: 'Fermer',
+        footer: 'Accessoires â€¢ Style â€¢ Plus', newsletter: 'LE STYLE COMMENCE ICI.',
         available: 'Disponible pour vous', stock: 'En stock',
-        noProducts: 'Aucun produit trouvé.'
+        noProducts: 'Aucun produit trouvÃ©.'
       }
 
   async function loadProducts() {
@@ -406,7 +407,7 @@ function App() {
                 <h3>Products ({products.length})</h3>
                 {products.map((p) => (
                   <div className="admin-product-row" key={p.id}>
-                    <div><strong>{p.name}</strong><small>{p.category} · HTG {p.price.toLocaleString()} · Stock: {p.stock}</small></div>
+                    <div><strong>{p.name}</strong><small>{p.category} Â· HTG {p.price.toLocaleString()} Â· Stock: {p.stock}</small></div>
                     <div className="admin-row-actions">
                       <button onClick={() => editProduct(p)} aria-label="Edit"><Pencil size={17} /></button>
                       <button onClick={() => deleteProduct(p.id)} aria-label="Delete"><Trash2 size={17} /></button>
@@ -430,7 +431,7 @@ function App() {
         <div className="social-links">
           <a href="https://wa.me/" target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle size={20} /></a>
         </div>
-        <div className="copyright">© 2026 MANDEM STORE. All rights reserved.</div>
+        <div className="copyright">Â© 2026 MANDEM STORE. All rights reserved.</div>
       </footer>
 
       {selectedProduct && (
@@ -458,6 +459,11 @@ function App() {
       )}
     </div>
   )
+}
+
+function App() {
+  if (window.location.pathname.replace(/\/+$/, '') === '/admin') return <AdminPage />
+  return <StoreApp />
 }
 
 export default App
