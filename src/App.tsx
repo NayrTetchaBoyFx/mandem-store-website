@@ -10,6 +10,21 @@ import yankeesCap from './assets/yankees-cap.png.png'
 import mandemLogo from './assets/mandem-logo.png.png'
 import './App.css'
 
+function getProductImages(value: string | null): string[] {
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value)
+    if (Array.isArray(parsed)) {
+      return parsed.filter((url): url is string =>
+        typeof url === 'string' && url.trim().length > 0
+      )
+    }
+  } catch {
+    // Support existing single-image products.
+  }
+  return [value]
+}
+
 type Product = {
   id: string
   name: string
@@ -43,6 +58,7 @@ function StoreApp() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [userEmail, setUserEmail] = useState('')
@@ -323,14 +339,17 @@ function StoreApp() {
           {filteredProducts.map((product) => (
             <article className="product-card" key={product.id}>
               <div className="product-image">
-                {product.image_url ? (
-                  <img src={product.image_url} alt={product.name} />
+                {getProductImages(product.image_url)[0] ? (
+                  <img src={getProductImages(product.image_url)[0]} alt={product.name} />
                 ) : product.name.includes('Yankees') ? (
                   <img src={yankeesCap} alt={product.name} />
                 ) : (
                   <div className="product-placeholder">MANDEM STORE</div>
                 )}
-                <button className="view-btn" onClick={() => setSelectedProduct(product)}>{t.view}</button>
+                <button className="view-btn" onClick={() => {
+                  setSelectedImageIndex(0)
+                  setSelectedProduct(product)
+                }}>{t.view}</button>
               </div>
               <div className="product-info">
                 <span>{product.category}</span>
@@ -438,11 +457,36 @@ function StoreApp() {
         <div className="modal-overlay" onClick={() => setSelectedProduct(null)}>
           <div className="product-modal" onClick={(e) => e.stopPropagation()}>
             <button className="modal-close" onClick={() => setSelectedProduct(null)}><X /></button>
-            {selectedProduct.image_url
-              ? <img src={selectedProduct.image_url} alt={selectedProduct.name} />
-              : selectedProduct.name.includes('Yankees')
-                ? <img src={yankeesCap} alt={selectedProduct.name} />
-                : <div className="product-placeholder">MANDEM STORE</div>}
+            {getProductImages(selectedProduct.image_url).length > 0 ? (
+              <div style={{ width: '100%', textAlign: 'center', padding: '12px' }}>
+                <img
+                  src={getProductImages(selectedProduct.image_url)[selectedImageIndex] || getProductImages(selectedProduct.image_url)[0]}
+                  alt={selectedProduct.name}
+                  style={{ width: '100%', maxHeight: '360px', objectFit: 'contain' }}
+                />
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '12px' }}>
+                  {getProductImages(selectedProduct.image_url).map((url, index) => (
+                    <button
+                      type="button"
+                      key={index}
+                      onClick={() => setSelectedImageIndex(index)}
+                      aria-label={`View product photo ${index + 1}`}
+                      style={{
+                        padding: '3px',
+                        border: selectedImageIndex === index ? '2px solid #c00' : '1px solid #ccc',
+                        borderRadius: '6px',
+                        background: '#fff',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <img src={url} alt={`${selectedProduct.name} view ${index + 1}`} style={{ width: '65px', height: '65px', objectFit: 'contain' }} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : selectedProduct.name.includes('Yankees')
+              ? <img src={yankeesCap} alt={selectedProduct.name} />
+              : <div className="product-placeholder">MANDEM STORE</div>}
             <div className="modal-content">
               <span className="eyebrow">{t.details}</span>
               <h2>{selectedProduct.name}</h2>
@@ -467,3 +511,4 @@ function App() {
 }
 
 export default App
+

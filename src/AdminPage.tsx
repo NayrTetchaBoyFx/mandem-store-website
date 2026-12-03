@@ -15,12 +15,29 @@ type Product = {
   is_active: boolean
 }
 
+function readImageUrls(value: string | null): string[] {
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value)
+    if (Array.isArray(parsed)) {
+      return parsed.filter((url): url is string =>
+        typeof url === 'string' && url.trim().length > 0
+      )
+    }
+  } catch {
+    // Old products contain a single normal image URL.
+  }
+  return [value]
+}
+
 const emptyForm = {
   name: '',
   category: 'Caps',
   price: '1500',
   stock: '12',
   image_url: '',
+  image_url_2: '',
+  image_url_3: '',
   description: ''
 }
 
@@ -105,13 +122,16 @@ export default function AdminPage() {
   }
 
   function editProduct(p: Product) {
+    const images = readImageUrls(p.image_url)
     setEditingId(p.id)
     setForm({
       name: p.name,
       category: p.category,
       price: String(p.price),
       stock: String(p.stock),
-      image_url: p.image_url || '',
+      image_url: images[0] || '',
+      image_url_2: images[1] || '',
+      image_url_3: images[2] || '',
       description: p.description || ''
     })
     setImageFile(null)
@@ -141,12 +161,18 @@ export default function AdminPage() {
           .getPublicUrl(fileName).data.publicUrl
       }
 
+      const imageUrls = [
+        imageUrl,
+        form.image_url_2.trim(),
+        form.image_url_3.trim()
+      ].filter(Boolean)
+
       const productData = {
         name: form.name.trim(),
         category: form.category,
         price: Number(form.price),
         stock: Number(form.stock),
-        image_url: imageUrl || null,
+        image_url: imageUrls.length ? JSON.stringify(imageUrls) : null,
         description: form.description.trim(),
         is_active: true
       }
@@ -276,7 +302,13 @@ export default function AdminPage() {
           <label>Product photo</label>
           <input type="file" accept="image/*" onChange={e => setImageFile(e.target.files?.[0] || null)} />
           <label>Or paste an image URL</label>
-          <input value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." />
+          <input value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://... Front view" />
+
+          <label>Second photo URL (Back view)</label>
+          <input value={form.image_url_2} onChange={e => setForm({ ...form, image_url_2: e.target.value })} placeholder="https://..." />
+
+          <label>Third photo URL (Side view)</label>
+          <input value={form.image_url_3} onChange={e => setForm({ ...form, image_url_3: e.target.value })} placeholder="https://..." />
 
           <label>Description</label>
           <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
@@ -325,4 +357,5 @@ export default function AdminPage() {
     </main>
   )
 }
+
 
